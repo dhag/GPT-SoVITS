@@ -144,7 +144,10 @@ def main(args):
     except Exception:
         ckpt_path = None
     print("ckpt_path:", ckpt_path)
-    trainer.fit(model, data_module, ckpt_path=ckpt_path)
+    # PyTorch >= 2.6: allow the pathlib type saved by Lightning in local checkpoints.
+    from pathlib import PosixPath
+    with torch.serialization.safe_globals([PosixPath]):
+        trainer.fit(model, data_module, ckpt_path=ckpt_path)
 
 
 # srun --gpus-per-node=1 --ntasks-per-node=1 python train.py --path-to-configuration configurations/default.yaml
