@@ -338,6 +338,8 @@ def change_gpt_weights(gpt_path):
 
 
 with gr.Blocks(title="GPT-SoVITS WebUI", analytics_enabled=False, js=js, css=css) as app:
+    from tools.lesson_ui import INFER_HELP, lesson_path
+    gr.Markdown(INFER_HELP)
     gr.HTML(
         top_html.format(
             i18n("本软件以MIT协议开源, 作者不对软件具备任何控制力, 使用软件者、传播软件导出的声音者自负全责.")
@@ -584,7 +586,8 @@ with gr.Blocks(title="GPT-SoVITS WebUI", analytics_enabled=False, js=js, css=css
 
 if __name__ == "__main__":
     app.queue().launch(  # concurrency_count=511, max_size=1022
-        server_name="0.0.0.0",
+        server_name="127.0.0.1",
+        auth=__import__("tools.lesson_ui", fromlist=["launch_auth"]).launch_auth(is_share),
         inbrowser=True,
         share=is_share,
         server_port=infer_ttswebui,

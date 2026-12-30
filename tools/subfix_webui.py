@@ -417,7 +417,8 @@ if __name__ == "__main__":
         )
 
     demo.launch(
-        server_name="0.0.0.0",
+        server_name="127.0.0.1",
+        auth=__import__("tools.lesson_ui", fromlist=["launch_auth"]).launch_auth(eval(args.is_share)),
         inbrowser=True,
         # quiet=True,
         share=eval(args.is_share),

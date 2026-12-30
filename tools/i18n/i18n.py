@@ -22,7 +22,7 @@ def scan_language_list():
 class I18nAuto:
     def __init__(self, language=None):
         if language in ["Auto", None]:
-            language = locale.getdefaultlocale()[0]
+            language = os.environ.get('language', 'ja_JP')
             # getlocale can't identify the system's language ((None, None))
         if not os.path.exists(os.path.join(I18N_JSON_DIR, f"{language}.json")):
             language = "en_US"

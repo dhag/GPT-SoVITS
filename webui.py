@@ -1,7 +1,7 @@
 import os
 import sys
 
-os.environ["version"] = version = "v2Pro"
+os.environ["version"] = version = "v2"
 now_dir = os.getcwd()
 sys.path.insert(0, now_dir)
 import warnings
@@ -1306,6 +1306,8 @@ def sync(text):
 
 
 with gr.Blocks(title="GPT-SoVITS WebUI", analytics_enabled=False, js=js, css=css) as app:
+    from tools.lesson_ui import TRAIN_HELP, lesson_path
+    gr.Markdown(TRAIN_HELP)
     gr.HTML(
         top_html.format(
             i18n("本软件以MIT协议开源, 作者不对软件具备任何控制力, 使用软件者、传播软件导出的声音者自负全责.")
@@ -1329,12 +1331,13 @@ with gr.Blocks(title="GPT-SoVITS WebUI", analytics_enabled=False, js=js, css=css
                     )
 
             with gr.Accordion(label="0b-" + i18n("语音切分工具")):
+                gr.Markdown("録音の入力・出力フォルダを確認して分割を実行する。")
                 with gr.Row():
                     with gr.Column(scale=3):
                         with gr.Row():
-                            slice_inp_path = gr.Textbox(label=i18n("音频自动切分输入路径，可文件可文件夹"), value="")
+                            slice_inp_path = gr.Textbox(label=i18n("音频自动切分输入路径，可文件可文件夹"), value=lesson_path("recordings"))
                             slice_opt_root = gr.Textbox(
-                                label=i18n("切分后的子音频的输出根目录"), value="output/slicer_opt"
+                                label=i18n("切分后的子音频的输出根目录"), value=lesson_path("sliced")
                             )
                         with gr.Row():
                             threshold = gr.Textbox(
@@ -1400,30 +1403,31 @@ with gr.Blocks(title="GPT-SoVITS WebUI", analytics_enabled=False, js=js, css=css
                 )
 
             with gr.Accordion(label="0c-" + i18n("语音识别工具")):
+                gr.Markdown("Faster Whisper の medium・ja を初期値とした。認識結果は必ず確認する。")
                 with gr.Row():
                     with gr.Column(scale=3):
                         with gr.Row():
                             asr_inp_dir = gr.Textbox(
-                                label=i18n("输入文件夹路径"), value="D:\\GPT-SoVITS\\raw\\xxx", interactive=True
+                                label=i18n("输入文件夹路径"), value=lesson_path("sliced"), interactive=True
                             )
                             asr_opt_dir = gr.Textbox(
-                                label=i18n("输出文件夹路径"), value="output/asr_opt", interactive=True
+                                label=i18n("输出文件夹路径"), value=lesson_path("asr"), interactive=True
                             )
                         with gr.Row():
                             asr_model = gr.Dropdown(
                                 label=i18n("ASR 模型"),
-                                choices=list(asr_dict.keys()),
+                                choices=[({"达摩 ASR (中文经典)": "Damo ASR（中国語専用）", "Fun-ASR-Nano（速度更慢，更准）": "Fun-ASR-Nano（多言語）", "Faster Whisper (多语种)": "Faster Whisper（多言語）"}.get(k,k), k) for k in asr_dict],
                                 interactive=True,
-                                value="达摩 ASR (中文经典)",
+                                value="Faster Whisper (多语种)",
                             )
                             asr_size = gr.Dropdown(
-                                label=i18n("ASR 模型尺寸"), choices=["large"], interactive=True, value="large"
+                                label=i18n("ASR 模型尺寸"), choices=asr_dict["Faster Whisper (多语种)"]["size"], interactive=True, value="medium"
                             )
                             asr_lang = gr.Dropdown(
-                                label=i18n("ASR 语言设置"), choices=["zh", "yue"], interactive=True, value="zh"
+                                label=i18n("ASR 语言设置"), choices=asr_dict["Faster Whisper (多语种)"]["lang"], interactive=True, value="ja"
                             )
                             asr_precision = gr.Dropdown(
-                                label=i18n("数据类型精度"), choices=["float32"], interactive=True, value="float32"
+                                label=i18n("数据类型精度"), choices=asr_dict["Faster Whisper (多语种)"]["precision"], interactive=True, value="int8"
                             )
                         with gr.Row():
                             asr_info = gr.Textbox(label=process_info(process_name_asr, "info"))
@@ -1457,12 +1461,13 @@ with gr.Blocks(title="GPT-SoVITS WebUI", analytics_enabled=False, js=js, css=css
                 asr_model.change(change_precision_choices, [asr_model], [asr_precision])
 
             with gr.Accordion(label="0d-" + i18n("语音文本校对标注工具")):
+                gr.Markdown("生成された .list を開き、実際の発話と一致するよう文章を修正して保存する。")
                 with gr.Row():
                     with gr.Column(scale=3):
                         with gr.Row():
                             path_list = gr.Textbox(
                                 label=i18n("标注文件路径 (含文件后缀 *.list)"),
-                                value="D:\\RVC1006\\GPT-SoVITS\\raw\\xxx.list",
+                                value=lesson_path("asr/sliced.list"),
                                 interactive=True,
                             )
                             label_info = gr.Textbox(label=process_info(process_name_subfix, "info"))
@@ -1484,7 +1489,7 @@ with gr.Blocks(title="GPT-SoVITS WebUI", analytics_enabled=False, js=js, css=css
                     with gr.Row(equal_height=True):
                         exp_name = gr.Textbox(
                             label=i18n("*实验/模型名"),
-                            value="xxx",
+                            value="lesson_voice",
                             interactive=True,
                             scale=3,
                         )
@@ -1536,13 +1541,14 @@ with gr.Blocks(title="GPT-SoVITS WebUI", analytics_enabled=False, js=js, css=css
                         with gr.Row():
                             inp_text = gr.Textbox(
                                 label=i18n("*文本标注文件"),
-                                value=r"D:\RVC1006\GPT-SoVITS\raw\xxx.list",
+                                value=lesson_path("asr/sliced.list"),
                                 interactive=True,
                                 scale=10,
                             )
                         with gr.Row():
                             inp_wav_dir = gr.Textbox(
                                 label=i18n("*训练集音频文件目录"),
+                                value=lesson_path("sliced"),
                                 # value=r"D:\RVC1006\GPT-SoVITS\raw\xxx",
                                 interactive=True,
                                 placeholder=i18n(
@@ -1627,6 +1633,7 @@ with gr.Blocks(title="GPT-SoVITS WebUI", analytics_enabled=False, js=js, css=css
                             info1c = gr.Textbox(label=process_info(process_name_1c, "info"))
 
                 with gr.Accordion(label="1Aabc-" + process_name_1abc):
+                    gr.Markdown("音声と文字起こしのパスを確認し、一括処理が完了してから学習へ進む。")
                     with gr.Row():
                         with gr.Row():
                             button1abc_open = gr.Button(
@@ -1707,6 +1714,7 @@ with gr.Blocks(title="GPT-SoVITS WebUI", analytics_enabled=False, js=js, css=css
 
             with gr.TabItem("1B-" + i18n("微调训练")):
                 with gr.Accordion(label="1Ba-" + i18n("SoVITS 训练: 模型权重文件在 SoVITS_weights/")):
+                    gr.Markdown("SoVITSは音声波形を生成する。初回は少ないエポックで試す。GPUメモリ不足ならバッチサイズを減らす。")
                     with gr.Row():
                         with gr.Column():
                             with gr.Row():
@@ -1787,6 +1795,7 @@ with gr.Blocks(title="GPT-SoVITS WebUI", analytics_enabled=False, js=js, css=css
                         with gr.Row():
                             info1Ba = gr.Textbox(label=process_info(process_name_sovits, "info"))
                 with gr.Accordion(label="1Bb-" + i18n("GPT 训练: 模型权重文件在 GPT_weights/")):
+                    gr.Markdown("GPTは音声トークンの並びを予測する。SoVITSとGPTの両方の重みを保存する。")
                     with gr.Row():
                         with gr.Column():
                             with gr.Row():
@@ -1977,7 +1986,8 @@ with gr.Blocks(title="GPT-SoVITS WebUI", analytics_enabled=False, js=js, css=css
             gr.Markdown(value=i18n("施工中，请静候佳音"))
 
     app.queue().launch(  # concurrency_count=511, max_size=1022
-        server_name="0.0.0.0",
+        server_name="127.0.0.1",
+        auth=__import__("tools.lesson_ui", fromlist=["launch_auth"]).launch_auth(is_share),
         inbrowser=True,
         share=is_share,
         server_port=webui_port_main,

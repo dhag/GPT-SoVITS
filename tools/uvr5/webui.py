@@ -216,7 +216,8 @@ with gr.Blocks(title="UVR5 WebUI", analytics_enabled=False) as app:
                     api_name="uvr_convert",
                 )
 app.queue().launch(  # concurrency_count=511, max_size=1022
-    server_name="0.0.0.0",
+    server_name="127.0.0.1",
+    auth=__import__("tools.lesson_ui", fromlist=["launch_auth"]).launch_auth(is_share),
     inbrowser=True,
     share=is_share,
     server_port=webui_port_uvr5,
