@@ -1,5 +1,8 @@
 <div align="center">
+<h1>このリポジトリはGPT-SoVITS-WebUIのフォークです</h1>
+下記は本家の説明です。<br><br>
 
+   
 <h1>GPT-SoVITS-WebUI</h1>
 A Powerful Few-shot Voice Conversion and Text-to-Speech WebUI.<br><br>
 
