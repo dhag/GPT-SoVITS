@@ -216,7 +216,9 @@ def _open_zip(source, required, what):
     for name in archive.namelist():
         if name.rsplit("/", 1)[-1] == required:
             return archive, name[:-len(required)]
-    raise ValueError(f"{what}のZIPではありません（{required} が入っていません）。")
+    hint = "録音と文章が入った別の形のZIPは、付録（ai_12_03_04C）のBで読み込むと、使える形に直せます。" \
+        if required == "texts.csv" else ""
+    raise ValueError(f"{what}のZIPではありません（{required} が入っていません）。{hint}")
 
 
 def _extract(archive, name, target):
@@ -237,12 +239,15 @@ def load_data(source):
     rows = []
     for row in csv.DictReader(io.StringIO(archive.read(top + "texts.csv").decode("utf-8-sig"))):
         name, text = Path(row["file"]).name, " ".join(row["text"].split()).replace("|", " ")
+        if row["role"] not in ("学習", "見本", "本物"):
+            continue                                 # 付録で「使わない」にした録音
         if not text:
-            raise ValueError(f"{name} の文章が空です。")
+            raise ValueError(f"{name} の文章が空です。付録で入力してください。")
         rows.append(dict(file=_extract(archive, top + name, folder / name), text=text, role=row["role"]))
     roles = collections.Counter(row["role"] for row in rows)
-    if roles["見本"] != 1 or roles["本物"] != 1 or roles["学習"] < 4:
-        raise ValueError(f"「見本」1本、「本物」1本、「学習」4本以上が必要です。今は {dict(roles)} です。")
+    if roles["見本"] != 1 or roles["本物"] != 1 or not roles["学習"]:
+        raise ValueError("「見本」1本、「本物」1本と、「学習」用の録音が必要です。"
+                         f"今は、見本{roles['見本']}本、本物{roles['本物']}本、学習{roles['学習']}本です。")
     credit = top + "README.txt"
     note = archive.read(credit).decode("utf-8") if credit in archive.namelist() else ""
     return rows, note
