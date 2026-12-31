@@ -1,0 +1,35 @@
+# 日本語実習（v2の合成・追加学習）に必要なライブラリだけをまとめたもの。
+# torch と torchaudio は必ず同じ版をそろえる（ずれると読み込みに失敗する）。
+torch==2.7.1
+torchaudio==2.7.1
+numpy<2.0
+scipy
+soundfile
+librosa==0.10.2
+resampy==0.4.3
+numba
+ffmpeg-python
+pytorch-lightning>=2.4,<2.6
+torchmetrics<=1.5
+tensorboard
+transformers>=4.51,<5
+peft<0.18.0
+x_transformers
+rotary_embedding_torch
+pyopenjtalk>=0.4.1
+g2p_en
+wordsegment
+split-lang
+fast_langdetect>=0.3.1
+jieba
+jieba_fast
+pypinyin
+cn2an
+PyYAML
+psutil
+chardet
+tqdm
+regex
+pandas
+matplotlib
+setuptools<81
